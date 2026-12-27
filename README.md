@@ -1,16 +1,29 @@
-## Hi there 👋
+# Evacuation Workflow
 
-<!--
-**FlandreScarletscgy/FlandreScarletscgy** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+**行人疏散仿真工作流** · From building maps to evacuation curves
 
-Here are some ideas to get you started:
+同一栋建筑里，两种模型即便给出相近的总疏散时间，人群离开建筑的节奏也可能不同。这套工作流从同一份地图和人员分布出发，对照 Pathfinder 的结果，观察差异从哪个时段开始出现。
 
-- 🔭 I’m currently working on ｃｏｄｉｎｇ
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+![从 Pathfinder 地图导入、区域与连接标注，到模型仿真和疏散曲线对比](assets/workflow.png)
+
+### 从地图到仿真
+
+1. **标注空间**　在网页端逐层查看 Pathfinder 地图，划分区域，标记区域之间的连接和跨层楼梯。
+2. **生成场景**　将原始地图、标注和仿真参数保存到同一个 TXT 文件。桌面端读取并校验文件，自动生成区域连接关系。
+3. **对照运行**　用同一场景分别运行 C-NTCA 和传统元胞自动机（CA），将结果与 Pathfinder 的累计疏散人数、剩余人数曲线叠加比较。
+
+### 三维回放 · 160 人双层建筑案例
+
+![三维回放界面，分层显示建筑与行人，右侧显示累计疏散趋势和区域密度，底部为时间轴](assets/replay.png)
+
+*回放第 3 秒，1 人已离开，159 人仍在建筑内。*
+
+独立的三维回放模块读取编译后的场景，显示行人在楼层、楼梯和平台之间的移动。这个案例包含 **59 个区域、6 个梯段和 3 个楼梯平台**。
+
+### 如何读懂两条疏散曲线
+
+| 关注的问题 | 对比指标 |
+| --- | --- |
+| 最后一人离开的时间相差多久？ | 总疏散时间差 |
+| 整个过程中，两条曲线平均相差多少人？ | 同一时刻累计疏散人数的平均绝对误差 |
+| 两个模型在哪个时刻分歧最大？ | 累计疏散人数的最大绝对差及其对应时刻 |
